@@ -78,6 +78,13 @@ export interface LifelineMarker {
   companies?: LifelineCompany[]
   mentors?: LifelineMentor[]
   met?: LifelineMetPerson[]
+  /**
+   * Records in this slot that are not drawn as events. Large archives
+   * keep each column to a few highlights and park the rest behind a
+   * "+N more" control, so the DOM stays the same size at 100 records or
+   * 100,000. Pair with `onMore` on the Lifeline.
+   */
+  more?: number
 }
 
 /**
@@ -109,4 +116,8 @@ export interface LifelineProps {
   className?: string
   title?: string
   mode?: LifelineMode
+  /** The two sticky row labels on desktop. Default ["Age", "Years"]. */
+  labels?: [string, string]
+  /** Called when a marker's "+N more" control is pressed. */
+  onMore?: (marker: LifelineMarker) => void
 }
