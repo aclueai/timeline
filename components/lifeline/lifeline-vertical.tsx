@@ -11,6 +11,7 @@ import {
 } from "react"
 import { Film, Image as ImageIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { LifelineMore } from "./lifeline-more"
 import { CompanyIcon } from "./company-icon"
 import {
   getLifelineEventEffect,
@@ -265,6 +266,7 @@ const LifelineVerticalEntry = forwardRef<
                       event={event}
                     />
                   ))}
+                  <LifelineMore marker={marker} />
                 </div>
               )}
 

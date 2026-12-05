@@ -4,6 +4,7 @@ import { useLayoutEffect, useState } from "react"
 import { cn } from "@/lib/utils"
 import { LifelineDesktop } from "./lifeline-desktop"
 import { LifelineFireworksProvider } from "./lifeline-fireworks"
+import { LifelineMoreProvider } from "./lifeline-more"
 import { LifelineVertical } from "./lifeline-vertical"
 import { LIFELINE_MOBILE_BREAKPOINT } from "./lifeline-layout"
 import type { LifelineProps } from "./types"
@@ -37,6 +38,7 @@ export function Lifeline(props: LifelineProps) {
 
   if (isMobile) {
     return (
+      <LifelineMoreProvider value={props.onMore}>
       <LifelineFireworksProvider>
         {/*
           Embedded, the vertical timeline gets its own bounded scroller:
@@ -59,15 +61,18 @@ export function Lifeline(props: LifelineProps) {
           <LifelineVertical {...props} />
         </div>
       </LifelineFireworksProvider>
+      </LifelineMoreProvider>
     )
   }
 
   return (
-    <LifelineFireworksProvider>
-      <LifelineDesktop
-        {...props}
-        className={cn("lifeline-typeset pt-5", props.className)}
-      />
-    </LifelineFireworksProvider>
+    <LifelineMoreProvider value={props.onMore}>
+      <LifelineFireworksProvider>
+        <LifelineDesktop
+          {...props}
+          className={cn("lifeline-typeset pt-5", props.className)}
+        />
+      </LifelineFireworksProvider>
+    </LifelineMoreProvider>
   )
 }

@@ -4,7 +4,11 @@ export const LIFELINE_STICKY_SHIELD_WIDTH =
   LIFELINE_LABEL_COLUMN_WIDTH + LIFELINE_LABEL_GAP
 export const LIFELINE_STICKY_LEFT = 20
 
-export function LifelineStickyLabels() {
+export function LifelineStickyLabels({
+  labels = ["Age", "Years"],
+}: {
+  labels?: [string, string]
+}) {
   return (
     <div
       className="relative"
@@ -13,10 +17,10 @@ export function LifelineStickyLabels() {
     >
       <div className="flex flex-col items-start text-left">
         <p className="mb-5 h-4 text-[11px] font-medium uppercase leading-4 tracking-[0.08em] text-zinc-500 transition-colors duration-300 dark:text-zinc-600">
-          Age
+          {labels[0]}
         </p>
         <p className="mb-6 h-5 text-[11px] font-medium uppercase leading-5 tracking-[0.08em] text-zinc-500 transition-colors duration-300 dark:text-zinc-600">
-          Years
+          {labels[1]}
         </p>
       </div>
     </div>

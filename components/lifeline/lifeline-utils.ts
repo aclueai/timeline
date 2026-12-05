@@ -41,7 +41,7 @@ export function getMarkerHeight(marker: LifelineMarker, nextYear?: number) {
   let height = 96
 
   if (marker.companies?.length) height += 28
-  height += marker.events.length * 44
+  height += (marker.events.length + (marker.more ? 1 : 0)) * 44
 
   if (peopleOnly) height += 88
   else if (hasPeople) height += 108
