@@ -15,17 +15,28 @@ import { summaryToMarkers } from "@/lib/aclue/to-lifeline"
 export function TimelineView({ title, src = "/api/timeline" }: { title: string; src?: string }) {
   const [summary, setSummary] = useState<TimelineSummary | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // A large archive lists in steps: 202 carries the records so far, and
+  // the page asks again until the timeline is complete.
+  const [building, setBuilding] = useState<number | null>(null)
   useEffect(() => {
     let live = true
-    fetch(src)
-      .then(async (r) => {
-        const body = await r.json()
-        if (!r.ok) throw new Error(body.error || `HTTP ${r.status}`)
-        if (live) setSummary(body)
-      })
-      .catch((e) => live && setError(String(e.message || e)))
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const load = () =>
+      fetch(src)
+        .then(async (r) => {
+          const body = await r.json()
+          if (!r.ok) throw new Error(body.error || `HTTP ${r.status}`)
+          if (!live) return
+          if (r.status === 202) {
+            setBuilding(body.records ?? 0)
+            timer = setTimeout(load, 4000)
+          } else setSummary(body)
+        })
+        .catch((e) => live && setError(String(e.message || e)))
+    load()
     return () => {
       live = false
+      clearTimeout(timer)
     }
   }, [src])
 
@@ -35,7 +46,15 @@ export function TimelineView({ title, src = "/api/timeline" }: { title: string; 
   const close = useCallback(() => setYear(null), [])
 
   if (error) return <p className="p-8 text-sm text-zinc-500">{error}</p>
-  if (!summary) return <p className="p-8 text-sm text-zinc-500">Reading the archive…</p>
+  if (!summary) {
+    return (
+      <p className="p-8 text-sm text-zinc-500">
+        {building === null
+          ? "Reading the archive…"
+          : `Building the timeline for the first time. ${building.toLocaleString()} records so far.`}
+      </p>
+    )
+  }
   if (!markers.length) return <p className="p-8 text-sm text-zinc-500">No dated records yet.</p>
   return (
     <>

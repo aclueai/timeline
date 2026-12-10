@@ -1,4 +1,4 @@
-import { timeline } from "@/lib/aclue/store"
+import { isProgress, timeline } from "@/lib/aclue/store"
 import { slice, yearRange } from "@/lib/aclue/pack"
 
 // Every record of one year, packed, in parts of PART records so no
@@ -16,6 +16,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ year: st
   if (!process.env.ARCHIVE_TOKEN) return Response.json({ error: "Set ARCHIVE_TOKEN." }, { status: 503 })
   try {
     const p = await timeline()
+    if (isProgress(p)) return Response.json(p, { status: 202, headers: { "Cache-Control": "no-store" } })
     const [start, end] = yearRange(p, year)
     const from = Math.min(end, start + part * PART)
     const to = Math.min(end, from + PART)
