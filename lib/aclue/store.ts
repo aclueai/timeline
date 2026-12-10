@@ -165,7 +165,7 @@ export function advance(budgetMs: number): Promise<void> {
  * The last complete timeline, or how far its first listing has got.
  * Waits up to budgetMs for listing work when nothing complete exists yet.
  */
-export async function timeline(budgetMs = 20_000): Promise<PackedRecords | Progress> {
+export async function timeline(budgetMs = 8_000): Promise<PackedRecords | Progress> {
   if (!state?.live) await advance(budgetMs)
   const s = state
   if (s?.live) return s.live.packed
