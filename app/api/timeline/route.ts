@@ -18,7 +18,7 @@ export async function GET() {
   }
   try {
     const t = await timeline()
-    after(() => advance(250_000).catch((error) => console.error("timeline step", error)))
+    after(() => advance(30_000).catch((error) => console.error("timeline step", error)))
     if (isProgress(t)) return Response.json(t, { status: 202, headers: BUILDING })
     return Response.json(summarize(t), { headers: CACHE })
   } catch (error) {

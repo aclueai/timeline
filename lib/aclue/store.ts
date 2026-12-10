@@ -131,7 +131,12 @@ async function step(budgetMs: number) {
   const { live } = s
   if (!s.build && (!live || Date.now() - live.listedAt > FULL_RELIST_MS)) s.build = await startBuild()
   if (s.build) {
-    const done = await list(s.build, deadline)
+    // A failed page (a timeout, the archive's rate limit) keeps the pages
+    // listed before it, and the next step goes on from there.
+    const done = await list(s.build, deadline).catch(async (error) => {
+      await save(s)
+      throw error
+    })
     if (done) {
       const b = s.build
       s.live = { records: b.records, cursor: b.cursor, listedAt: b.startedAt, checkedAt: 0, packed: pack([...b.records.values()]) }

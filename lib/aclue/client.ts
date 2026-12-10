@@ -1,6 +1,7 @@
 // Read-only client for the aclue archive member API (archive.aclue.ai/api/v1).
 // Auth: a workspace API token (Workspace > API tokens, "selected sources").
-// Limit is 120 requests a minute, so callers page with limit=100.
+// Limit is 120 requests a minute, counted until a minute passes with no
+// request, so steady callers must also leave a quiet minute now and then.
 
 const BASE = process.env.ARCHIVE_API_URL || "https://archive.aclue.ai/api/v1";
 const CALL_TIMEOUT_MS = 25_000;
@@ -22,24 +23,20 @@ async function call<T>(path: string, init?: RequestInit & { query?: Record<strin
   if (!token) throw new Error("archive not configured");
   const url = new URL(BASE + path);
   for (const [k, v] of Object.entries(init?.query || {})) if (v !== undefined && v !== "") url.searchParams.set(k, String(v));
-  for (let attempt = 0; ; attempt++) {
-    const started = Date.now()
-    const r = await fetch(url, {
-      ...init,
-      // A call that hangs would hold the whole function until its limit.
-      signal: AbortSignal.timeout(CALL_TIMEOUT_MS),
-      headers: { authorization: `Bearer ${token}`, "content-type": "application/json", ...(init?.headers || {}) },
-      cache: "no-store",
-    });
-    console.log(`archive ${path.split("/").pop()} ${r.status} ${Date.now() - started}ms`)
-    if (r.status === 429 && attempt < 3) {
-      const wait = Number(r.headers.get("retry-after") || 2) * 1000;
-      await new Promise((res) => setTimeout(res, Math.min(wait, 10_000)));
-      continue;
-    }
-    if (!r.ok) throw new Error(`archive ${path.split("/").pop()} ${r.status}`);
-    return r.json() as Promise<T>;
-  }
+  const started = Date.now()
+  const r = await fetch(url, {
+    ...init,
+    // A call that hangs would hold the whole function until its limit.
+    signal: AbortSignal.timeout(CALL_TIMEOUT_MS),
+    headers: { authorization: `Bearer ${token}`, "content-type": "application/json", ...(init?.headers || {}) },
+    cache: "no-store",
+  });
+  console.log(`archive ${path.split("/").pop()} ${r.status} ${Date.now() - started}ms`)
+  // The archive's limit opens again only after a minute with no request,
+  // so retrying sooner only keeps it closed: give up and let the caller
+  // try again later.
+  if (!r.ok) throw new Error(`archive ${path.split("/").pop()} ${r.status}`);
+  return r.json() as Promise<T>;
 }
 
 let workspaceId: string | null = process.env.ARCHIVE_WORKSPACE_ID || null;
