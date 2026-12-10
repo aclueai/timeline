@@ -10,6 +10,7 @@ import {
 } from "./lifeline-event"
 import { useLifelineFireworks } from "./lifeline-fireworks"
 import { useLifelineHoverImage } from "./lifeline-hover-image"
+import { LifelineMore } from "./lifeline-more"
 import { aggregateLifelinePeople, LifelinePeople } from "./lifeline-people"
 import type { LifelineMarker } from "./types"
 
@@ -165,6 +166,7 @@ export const LifelineMarkerColumn = forwardRef<
                     </p>
                   )
                 })}
+                <LifelineMore marker={marker} />
               </div>
             </div>
 

@@ -21,6 +21,7 @@ export function LifelineDesktop({
   className,
   title = "Lifeline",
   mode = "auto",
+  labels,
 }: LifelineProps) {
   const widths = useMemo(
     () =>
@@ -153,7 +154,7 @@ export function LifelineDesktop({
             style={{ width: LIFELINE_STICKY_SHIELD_WIDTH }}
           >
             <div className={cn(showIntro && "lifeline-labels-intro")}>
-              <LifelineStickyLabels />
+              <LifelineStickyLabels labels={labels} />
             </div>
           </div>
 

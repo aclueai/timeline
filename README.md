@@ -218,3 +218,22 @@ npx shadcn build    # rebuilds public/r/lifeline.json from registry.json
 ## License
 
 [MIT](./LICENSE)
+
+## aclue archives (timeline)
+
+This fork, **timeline**, is lifeline tuned for very large record lists from an [aclue](https://aclue.ai) archive.
+
+- **One sync, then deltas.** `lib/aclue/store.ts` pages every dated record once through the read-only member API (`/api/v1`, 100 a call, inside the 120 a minute limit), then follows the change feed from its saved cursor. A refresh of a 50,000-record archive costs one or two calls. It lists everything again every six hours, and after a 410 for an expired cursor.
+- **Packed columns.** `lib/aclue/pack.ts` sends records as one array per field, with kinds and sources dictionary-coded and dates as day numbers. Packs are sorted by time, so a year is a binary search away.
+- **A rail that doesn't grow.** `GET /api/timeline` returns only counts and four highlights per year (about 12 KB for 50,000 records). Each column draws its highlights and a `+N more` control (`marker.more`, `onMore`).
+- **Windowed year lists.** `+N more` opens `LifelineRecords`, which streams `GET /api/timeline/{year}?part=N` in parts of 15,000 records (under the 4.5 MB function limit) and keeps about 30 rows in the DOM, with a filter.
+- **CDN first.** Both endpoints send `s-maxage=300, stale-while-revalidate=86400`, so the archive is read about once per five minutes however many people are looking.
+
+Set these and open `/timeline`:
+
+| Variable | |
+| --- | --- |
+| `ARCHIVE_TOKEN` | A workspace API token from Workspace › API tokens. Use "selected sources" for a public site. |
+| `ARCHIVE_WORKSPACE_ID` | Optional. Defaults to the token's first workspace. |
+| `ACLUE_TIMELINE_KINDS` | Optional comma list of record kinds to draw, such as `post,page`. |
+| `TIMELINE_TITLE` | Optional page title. Default `Timeline`. |
